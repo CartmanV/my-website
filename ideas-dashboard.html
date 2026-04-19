@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Библиотека идей для PM в IT</title>
+<style>
+  :root {
+    --taleb:    #e05252;
+    --deutsch:  #4a90d9;
+    --kahneman: #48b06a;
+    --acemoglu: #9b59b6;
+    --dawkins:  #e67e22;
+    --bg:       #0f1117;
+    --bg2:      #1a1d27;
+    --bg3:      #22263a;
+    --text:     #e8eaf6;
+    --muted:    #7a7f9a;
+    --border:   #2e3250;
+    --accent:   #5c6bc0;
+    --tag-bg:   #1e2235;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .legend {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 3px 8px;
+    border-radius: 20px;
+    border: 1px solid transparent;
+    transition: all .2s;
+  }
+  .legend-item:hover { background: var(--bg3); border-color: var(--border); }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── TREE SIDEBAR ── */
+  .sidebar {
+    width: 360px;
+    min-width: 280px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 12px 0;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Search */
+  .search-wrap {
+    padding: 0 12px 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+  .search-wrap input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  /* Tree nodes */
+  .tree-node { user-select: none; }
+  .tree-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 1px 6px;
+    transition: background .15s;
+    position: relative;
+  }
+  .tree-label:hover { background: var(--bg3); }
+  .tree-label.active {
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    padding-left: 9px;
+  }
+  .tree-label.active .label-text { color: var(--text); }
+
+  .toggle-icon {
+    width: 14px; height: 14px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 10px;
+    transition: transform .2s;
+  }
+  .tree-node.open > .tree-label > .toggle-icon { transform: rotate(90deg); }
+  .spacer { width: 14px; flex-shrink: 0; }
+
+  .node-icon {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  .label-text { font-size: 12px; color: var(--muted); flex: 1; line-height: 1.3; }
+  .label-text.bold { font-weight: 600; color: var(--text); font-size: 13px; }
+
+  .tree-children { display: none; padding-left: 18px; }
+  .tree-node.open > .tree-children { display: block; }
+
+  /* depth connector lines */
+  .tree-children { border-left: 1px solid var(--border); margin-left: 20px; padding-left: 0; }
+
+  /* ── DETAIL PANEL ── */
+  .detail {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .detail::-webkit-scrollbar { width: 4px; }
+  .detail::-webkit-scrollbar-track { background: transparent; }
+  .detail::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .detail-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    gap: 12px;
+  }
+  .detail-empty .big { font-size: 48px; }
+  .detail-empty p { font-size: 13px; }
+
+  /* Detail content */
+  .detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .detail-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .detail-title { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .detail-subtitle { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .tags {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+  }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--tag-bg);
+    letter-spacing: 0.04em;
+  }
+
+  /* Cards */
+  .cards { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: border-color .2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .card-body ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .card-body ul li {
+    font-size: 13px;
+    color: #c5cae9;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .card-body ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 9px;
+    top: 4px;
+  }
+
+  .card-body p { font-size: 13px; color: #c5cae9; line-height: 1.6; }
+
+  /* Quote */
+  .quote {
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #9fa8da;
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  /* Table */
+  .pm-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .pm-table th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  .pm-table td {
+    padding: 8px 10px;
+    vertical-align: top;
+    color: #c5cae9;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.5;
+  }
+  .pm-table tr:last-child td { border-bottom: none; }
+  .pm-table tr:hover td { background: var(--bg3); }
+
+  /* Chips row */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: #9fa8da;
+    font-weight: 500;
+  }
+
+  /* HIGHLIGHT (author tint) */
+  .tint-taleb    { color: var(--taleb); }
+  .tint-deutsch  { color: var(--deutsch); }
+  .tint-kahneman { color: var(--kahneman); }
+  .tint-acemoglu { color: var(--acemoglu); }
+
+  .bg-taleb    { background: rgba(224,82,82,.12);  border-color: rgba(224,82,82,.25); }
+  .bg-deutsch  { background: rgba(74,144,217,.12); border-color: rgba(74,144,217,.25); }
+  .bg-kahneman { background: rgba(72,176,106,.12); border-color: rgba(72,176,106,.25); }
+  .bg-acemoglu { background: rgba(155,89,182,.12); border-color: rgba(155,89,182,.25); }
+  .bg-dawkins  { background: rgba(230,126,34,.12); border-color: rgba(230,126,34,.25); }
+
+  .hidden { display: none !important; }
+
+  /* ── BREADCRUMB ── */
+  .breadcrumb {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb span { cursor: default; }
+  .breadcrumb .sep { opacity: .4; }
+
+  /* Progress ring */
+  .progress-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .stat-card {
+    flex: 1;
+    min-width: 100px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-card .num { font-size: 22px; font-weight: 700; }
+  .stat-card .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 260px; }
+    .detail { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📚 Библиотека идей для PM в IT</h1>
+    <div class="sub">Талеб · Дойч · Канеман · Аджемоглу — применение в B2B SaaS & Travel</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item" onclick="filterAuthor('taleb')">
+      <div class="legend-dot" style="background:var(--taleb)"></div> Талеб
+    </div>
+    <div class="legend-item" onclick="filterAuthor('deutsch')">
+      <div class="legend-dot" style="background:var(--deutsch)"></div> Дойч
+    </div>
+    <div class="legend-item" onclick="filterAuthor('kahneman')">
+      <div class="legend-dot" style="background:var(--kahneman)"></div> Канеман
+    </div>
+    <div class="legend-item" onclick="filterAuthor('acemoglu')">
+      <div class="legend-dot" style="background:var(--acemoglu)"></div> Аджемоглу
+    </div>
+    <div class="legend-item" onclick="filterAuthor('dawkins')">
+      <div class="legend-dot" style="background:var(--dawkins)"></div> Докинз
+    </div>
+    <div class="legend-item" onclick="filterAuthor(null)">
+      <div class="legend-dot" style="background:var(--muted)"></div> Все
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- SIDEBAR TREE -->
+  <div class="sidebar">
+    <div class="search-wrap">
+      <input type="text" placeholder="🔍  Поиск по дереву..." oninput="filterTree(this.value)" id="search-input">
+    </div>
+    <div id="tree-root"></div>
+  </div>
+
+  <!-- DETAIL PANEL -->
+  <div class="detail" id="detail-panel">
+    <div class="detail-empty" id="empty-state">
+      <div class="big">🌳</div>
+      <p>Выберите узел в дереве слева, чтобы увидеть детали</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const tree = {
+  id: 'root',
+  label: 'Библиотека идей для PM в IT',
+  icon: '📚',
+  bold: true,
+  children: [
+
+    // ── ТАЛЕБ ──────────────────────────────────
+    {
+      id: 'taleb',
+      author: 'taleb',
+      label: 'Нассим Николас Талеб',
+      icon: '🎲',
+      bold: true,
+      detail: {
+        title: 'Нассим Николас Талеб',
+        icon: '🎲',
+        author: 'taleb',
+        subtitle: '4 книги · Случайность, риск, антихрупкость',
+        tags: ['Вероятность', 'Риск-менеджмент', 'Антихрупкость', 'Системное мышление'],
+        sections: [
+          { type: 'quote', text: 'Мир принципиально непредсказуем. Вместо оптимизации под стабильность — строй системы, которые выигрывают от хаоса.' },
+          { type: 'cards', items: [
+            { title: 'Главная линия', color: 'taleb', items: [
+              'Хаос и случайность важнее любой модели',
+              'Нужно строить антихрупкие системы, а не «оптимизировать» хрупкие',
+              'Минимизируй асимметрии риска — «шкура на кону»',
+              'Защита от катастроф важнее максимизации выгоды'
+            ]},
+            { title: '4 ключевые книги', color: 'taleb', items: [
+              '📖 Одураченные случайностью',
+              '📖 Чёрный лебедь',
+              '📖 Антихрупкость',
+              '📖 Рискуя собственной шкурой'
+            ]}
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 'taleb-fooled',
+          author: 'taleb',
+          label: 'Одураченные случайностью',
+          icon: '🎰',
+          detail: {
+            title: 'Одураченные случайностью',
+            icon: '🎰',
+            author: 'taleb',
+            subtitle: 'Fooled by Randomness — о предвзятости выжившего и роли удачи',
+            tags: ['Предвзятость выжившего', 'Удача vs Талант', 'Решения'],
+            sections: [
+              { type: 'quote', text: 'Мы видим только выживших — и принимаем их за гениев. История скрывает проигравших.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'taleb', items: [
+                  'Мозг неспособен честно оценивать случайность',
+                  'Люди путают удачу с талантом и стратегией',
+                  'Survivorship bias: видим победителей, но не проигравших',
+                  'Сработало 10 раз ≠ сработает в 11-й'
+                ]},
+                { title: 'Как использовать в жизни', color: 'taleb', items: [
+                  'Оценивай качество процесса, а не только результат',
+                  'Ставь кап на риск — максимальный убыток должен быть ограничен',
+                  'Не верь «звёздам рынка» как экспертам без проверки',
+                  'Стресс-тест: «Что если всё пойдёт совсем не так?»'
+                ]},
+                { title: 'Для PM в IT', color: 'taleb', items: [
+                  'Рост метрики после релиза ≠ заслуга этого релиза',
+                  'Вводи альтернативные метрики: retention, LTV, cohort',
+                  'Моделируй альтернативную историю: «как выглядел бы продукт без этого?»',
+                  'Перед принятием решения: «Какие данные я не вижу?»'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'taleb-blackswan',
+          author: 'taleb',
+          label: 'Чёрный лебедь',
+          icon: '🦢',
+          detail: {
+            title: 'Чёрный лебедь',
+            icon: '🦢',
+            author: 'taleb',
+            subtitle: 'The Black Swan — редкие события с огромным эффектом',
+            tags: ['Непредсказуемость', 'Хвостовой риск', 'Портфельный подход'],
+            sections: [
+              { type: 'quote', text: 'Несколько событий решают 80–90% истории, но мы строим линейные модели.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'taleb', items: [
+                  'Чёрный лебедь — редкое, непредсказуемое событие с огромным эффектом',
+                  'Наши модели не учитывают то, чего не было раньше',
+                  'Главная ошибка: думать, что прошлое предсказывает будущее',
+                  'Важнее защититься от катастроф, чем оптимизировать нормальное'
+                ]},
+                { title: 'Портфельный подход', color: 'taleb', items: [
+                  '90% — низкорисковые, стабильные решения',
+                  '10% — опционы на рост (малые ставки на редкие сильные события)',
+                  'Не предсказывать чёрных лебедей, а минимизировать уязвимость к ним'
+                ]},
+                { title: 'Для PM в IT (B2B SaaS)', color: 'taleb', items: [
+                  'Защита от edge-катастроф: что если 30% клиентов уйдёт за месяц?',
+                  'Не зависеть от одного клиента (>20-30% выручки — риск)',
+                  'Модульная архитектура: блок можно заморозить без коллапса системы',
+                  '70-80% на стабильное ядро, 20-30% на экспериментальные ставки'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'taleb-antifragile',
+          author: 'taleb',
+          label: 'Антихрупкость',
+          icon: '💪',
+          detail: {
+            title: 'Антихрупкость',
+            icon: '💪',
+            author: 'taleb',
+            subtitle: 'Antifragile — системы, которые выигрывают от хаоса',
+            tags: ['Антихрупкость', 'Эксперименты', 'Итерации'],
+            sections: [
+              { type: 'quote', text: 'Хаос и малые шоки — не враги, а источник обучения, если система может их переварить.' },
+              { type: 'table', headers: ['Категория', 'Описание', 'Пример'],
+                rows: [
+                  ['🏺 Хрупкость', 'Ломается от стресса', 'Монолитный продукт, один крупный релиз'],
+                  ['🪨 Устойчивость', 'Не ломается, но и не растёт', 'Большой enterprise-продукт без итераций'],
+                  ['🌱 Антихрупкость', 'Становится сильнее от стресса', 'Микро-релизы, A/B-тесты, быстрый фидбэк']
+                ]},
+              { type: 'cards', items: [
+                { title: 'Принципы антихрупкой системы', color: 'taleb', items: [
+                  'Много маленьких экспериментов вместо одного большого плана',
+                  'Локальная хрупкость допустима — но не системная',
+                  'Маленькие ошибки дешевле редких больших катастроф',
+                  'Частые релизы + быстрая обратная связь = рост через шоки'
+                ]},
+                { title: 'Для PM: антихрупкие процессы', color: 'taleb', items: [
+                  'Микро-релизы вместо big-bang обновлений',
+                  'A/B-тесты и feature toggles для «стресс-теста» изменений',
+                  'Не строить «большую фичу» ради одного генерала-стратега',
+                  'Быстрое умирание плохих гипотез — это здоровье продукта'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'taleb-skin',
+          author: 'taleb',
+          label: 'Рискуя собственной шкурой',
+          icon: '🎯',
+          detail: {
+            title: 'Рискуя собственной шкурой',
+            icon: '🎯',
+            author: 'taleb',
+            subtitle: 'Skin in the Game — асимметрия риска и ответственность',
+            tags: ['Ответственность', 'Skin in the Game', 'KPI', 'Этика'],
+            sections: [
+              { type: 'quote', text: 'Настоящие решения рождаются только у тех, кто несёт последствия своих решений.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'taleb', items: [
+                  'Знание появляется во взаимодействии с реальностью, а не в «безопасных» теориях',
+                  'Асимметрия риска опасна: одни получают выгоду, другие платят',
+                  'Без «шкуры на кону» — советы, прогнозы, решения бессмысленны',
+                  'Бюрократ, не несущий последствий — системная проблема'
+                ]},
+                { title: 'Для PM и команды', color: 'taleb', items: [
+                  'PM должен сопровождать продукт после релиза — видеть как он живёт',
+                  'KPI: часть бонуса от долгосрочных метрик (retention, NPS, LTV)',
+                  'Архитектурное решение → ответственность должна быть видима',
+                  'Не «сделал по ТЗ и ушёл» — а наблюдаю эффект у клиентов'
+                ]},
+                { title: 'В управлении командой', color: 'taleb', items: [
+                  'Ставить KPI так, чтобы люди не рисковали «чужими деньгами»',
+                  'Уходить от «бюрократических» решений, где никто не отвечает',
+                  'Кто предложил рискованный шаг — должен нести часть риска'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'taleb-world',
+          author: 'taleb',
+          label: 'Талеб → Мир и Россия 2026',
+          icon: '🌍',
+          detail: {
+            title: 'Талеб → Мир и Россия (2026)',
+            icon: '🌍',
+            author: 'taleb',
+            subtitle: 'Как идеи применять в текущем контексте',
+            tags: ['Геополитика', 'Санкции', 'IT-бизнес', 'Антихрупкость'],
+            sections: [
+              { type: 'cards', items: [
+                { title: 'Мир — поле чёрных лебедей', color: 'taleb', items: [
+                  'Геополитика, ИИ, климатические кризисы — всё непредсказуемо',
+                  'Системы без «иммунитета к шокам» разваливаются',
+                  'ИИ как инфраструктура — потенциальный черный лебедь для IT-рынка'
+                ]},
+                { title: 'Россия / IT-экспорт', color: 'taleb', items: [
+                  'Жёсткая зависимость от одного рынка = хрупкость',
+                  'Несколько юрисдикций, продуктов, каналов роста = антихрупкость',
+                  'Упор на локальные решения, которые можно быстро менять',
+                  'Не «предсказывать» санкции — а минимизировать зависимость от идеального сценария'
+                ]}
+              ]}
+            ]
+          }
+        }
+      ]
+    },
+
+    // ── ДОЙЧ ──────────────────────────────────
+    {
+      id: 'deutsch',
+      author: 'deutsch',
+      label: 'Дэвид Дойч',
+      icon: '🔭',
+      bold: true,
+      detail: {
+        title: 'Дэвид Дойч',
+        icon: '🔭',
+        author: 'deutsch',
+        subtitle: '2 книги · Хорошие объяснения, бесконечный прогресс',
+        tags: ['Эпистемология', 'Прогресс', 'Критическое мышление', 'Рационализм'],
+        sections: [
+          { type: 'quote', text: 'Знание создаётся людьми, прогресс бесконечен, все проблемы потенциально решаемы — если мы не предаём разум.' },
+          { type: 'cards', items: [
+            { title: 'Два ядра всего творчества', color: 'deutsch', items: [
+              '🔬 Эпистемология: как мы создаём и улучшаем знания',
+              '🚀 Оптимизм разума: мы можем создать лучший мир, если не теряем рациональность'
+            ]}
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 'deutsch-fabric',
+          author: 'deutsch',
+          label: 'Структура реальности',
+          icon: '🌐',
+          detail: {
+            title: 'Структура реальности',
+            icon: '🌐',
+            author: 'deutsch',
+            subtitle: 'The Fabric of Reality — четыре нити единого объяснения',
+            tags: ['Квантовая физика', 'Эволюция', 'Поппер', 'Вычисления'],
+            sections: [
+              { type: 'cards', items: [
+                { title: '4 нити единой реальности', color: 'deutsch', items: [
+                  '⚛️ Квантовая физика (многомировая интерпретация)',
+                  '🧬 Теория эволюции Дарвина',
+                  '🔍 Эпистемология Поппера (опровержение гипотез)',
+                  '💻 Теория вычислений (Тьюринг, универсальная вычислимость)'
+                ]},
+                { title: 'Главный принцип', color: 'deutsch', items: [
+                  'Хорошее объяснение не просто предсказывает — оно говорит ПОЧЕМУ',
+                  'Реальность понимаема: всё подчиняется универсальным законам',
+                  'Согласованность картины мира обязательна — не совмещай противоречия',
+                  'Ищи глубокие объяснения, а не только «факты»'
+                ]},
+                { title: 'Для PM в IT', color: 'deutsch', items: [
+                  'Не «конверсия 12%», а: почему пользователь делает именно так?',
+                  'Каждую гипотезу: «Мы считаем X, потому что Y. Если верно → увидим Z»',
+                  'Мыслить системно: как связаны технология, экономика, поведение?',
+                  'Не совмещать противоречащие идеи в стратегии продукта'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'deutsch-infinity',
+          author: 'deutsch',
+          label: 'Начало бесконечности',
+          icon: '♾️',
+          detail: {
+            title: 'Начало бесконечности',
+            icon: '♾️',
+            author: 'deutsch',
+            subtitle: 'The Beginning of Infinity — бесконечный прогресс через хорошие объяснения',
+            tags: ['Прогресс', 'Оптимизм', 'Критика', 'Falsifiability'],
+            sections: [
+              { type: 'quote', text: 'Зло в мире — результат плохих идей, а не предопределённости природы. Прогресс не закончится.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'deutsch', items: [
+                  'Прогресс бесконечен — нет «естественного» предела знания',
+                  'Плохие идеи (догмы, табу) — причина застоя, а не «природа»',
+                  'Хорошее объяснение: глубокое, нехрупкое, falsifiable (проверяемое)',
+                  'Критика и открытость — главные двигатели прогресса'
+                ]},
+                { title: 'Принципы хорошего объяснения', color: 'deutsch', items: [
+                  '✅ Глубокое (объясняет почему, а не только что)',
+                  '✅ Нехрупкое (не рассыпается от одного контрпримера)',
+                  '✅ Falsifiable (можно проверить и опровергнуть)',
+                  '✅ Согласованное с другими объяснениями'
+                ]},
+                { title: 'Для PM: практические шаги', color: 'deutsch', items: [
+                  'Сессии «почему это вообще проблема?» перед roadmap',
+                  '«Анти-PM-сессия»: как бы мы разрушили этот продукт как конкурент?',
+                  '20-25% ресурсов — на истинно рискованные проекты, не только оптимизацию',
+                  'Использовать RICE/MoSCoW как структуру неполной информации, не ритуал'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'deutsch-world',
+          author: 'deutsch',
+          label: 'Дойч → Мир и Россия 2026',
+          icon: '🌍',
+          detail: {
+            title: 'Дойч → Мир и Россия (2026)',
+            icon: '🌍',
+            author: 'deutsch',
+            subtitle: 'Как идеи применять в текущем контексте',
+            tags: ['ИИ', 'Санкции', 'Рационализм', 'Открытость'],
+            sections: [
+              { type: 'cards', items: [
+                { title: 'Мир: подтверждение тезисов', color: 'deutsch', items: [
+                  'ИИ, квантовые вычисления, биотех — прогресс не остановить',
+                  'Политическая закрытость = борьба плохих идей против прогресса',
+                  'Оптимизм разума: вместо «всё обречено» — поиск решений'
+                ]},
+                { title: 'Россия / IT-бизнес', color: 'deutsch', items: [
+                  'Прогресс определяется качеством идей, а не географией',
+                  'Закрытость и репрессии против идей = замедление прогресса',
+                  'Для IT-команды: открытость к критике — главный актив',
+                  'Не «нам так сказали» (политика, регуляция) — а что реально работает?'
+                ]}
+              ]}
+            ]
+          }
+        }
+      ]
+    },
+
+    // ── КАНЕМАН ──────────────────────────────
+    {
+      id: 'kahneman',
+      author: 'kahneman',
+      label: 'Даниэль Канеман',
+      icon: '🧠',
+      bold: true,
+      detail: {
+        title: 'Даниэль Канеман',
+        icon: '🧠',
+        author: 'kahneman',
+        subtitle: 'Поведенческая экономика · Когнитивные искажения',
+        tags: ['Система 1/2', 'Когнитивные искажения', 'Поведенческая экономика', 'Nudge'],
+        sections: [
+          { type: 'quote', text: 'Люди принципиально нерациональны в выборе и восприятии риска — но эти ошибки систематичны и предсказуемы.' },
+          { type: 'cards', items: [
+            { title: 'Центральная идея', color: 'kahneman', items: [
+              'Система 1: быстрая, интуитивная, эмоциональная — работает автоматически',
+              'Система 2: медленная, логическая, аналитическая — «ленится»',
+              '90-95% решений принимаются Системой 1',
+              'Когнитивные ошибки систематичны → их можно предсказать и учесть'
+            ]}
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 'kahneman-sys',
+          author: 'kahneman',
+          label: 'Система 1 и Система 2',
+          icon: '⚡',
+          detail: {
+            title: 'Система 1 и Система 2',
+            icon: '⚡',
+            author: 'kahneman',
+            subtitle: 'Два режима мышления и их влияние на решения',
+            tags: ['Когнитивная психология', 'Решения', 'UI/UX'],
+            sections: [
+              { type: 'table', headers: ['', 'Система 1', 'Система 2'],
+                rows: [
+                  ['Скорость', 'Быстрая', 'Медленная'],
+                  ['Тип', 'Интуитивная, автоматическая', 'Аналитическая, сознательная'],
+                  ['Усилие', 'Минимальное', 'Высокое'],
+                  ['Ошибки', 'Часто (эвристики)', 'Реже (если включена)'],
+                  ['В продукте', 'Первое впечатление, навигация', 'Настройки, правила, аналитика']
+                ]},
+              { type: 'cards', items: [
+                { title: 'Для PM: дизайн с учётом Системы 1/2', color: 'kahneman', items: [
+                  'Сначала удовлетвори Систему 1: быстрые, понятные действия без раздумий',
+                  'Добавь слой для Системы 2: «подробнее», аналитика, правила — по запросу',
+                  'Сложные шаги (API, OP-правила) — чёткие подсказки и примеры',
+                  'В booking-флоу: самые частые действия — всегда на виду, минимум кликов'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'kahneman-biases',
+          author: 'kahneman',
+          label: 'Когнитивные искажения',
+          icon: '🪄',
+          detail: {
+            title: 'Ключевые когнитивные искажения',
+            icon: '🪄',
+            author: 'kahneman',
+            subtitle: 'Loss aversion, Anchoring, Confirmation bias и другие',
+            tags: ['Loss Aversion', 'Anchoring', 'Confirmation Bias', 'Availability'],
+            sections: [
+              { type: 'table', headers: ['Искажение', 'Суть', 'В PM-практике'],
+                rows: [
+                  ['😨 Loss Aversion', 'Потери ощущаются острее, чем равный прирост', 'Покажи что клиент теряет без фичи, не только что приобретает'],
+                  ['⚓ Anchoring', 'Первое число закрепляет восприятие всего остального', 'Первый ценник/лимит формирует ожидания — думай о нём тщательно'],
+                  ['🔍 Confirmation Bias', 'Ищем данные, подтверждающие нашу гипотезу', 'Фиксируй критерии фейла ДО теста, а не после'],
+                  ['📺 Availability', 'Лёгкость воспоминания = ощущение частоты', 'Краткие кейсы работают сильнее длинных описаний'],
+                  ['📊 Overconfidence', 'Переоценка точности своих прогнозов', 'Добавляй диапазон оценок, не точечные числа']
+                ]},
+              { type: 'cards', items: [
+                { title: 'Чек-лист PM перед релизом', color: 'kahneman', items: [
+                  '❓ Где здесь может сработать loss aversion у клиента?',
+                  '❓ Какое первое число/ограничение видит пользователь?',
+                  '❓ Какие данные я игнорирую, потому что они против моей идеи?',
+                  '❓ Заранее зафиксированы ожидаемый эффект и критерии фейла?'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'kahneman-product',
+          author: 'kahneman',
+          label: 'Канеман → Продукт и UI',
+          icon: '🎨',
+          detail: {
+            title: 'Канеман → Продукт и UI (B2B SaaS)',
+            icon: '🎨',
+            author: 'kahneman',
+            subtitle: 'Нейропроектирование интерфейсов и стратегических решений',
+            tags: ['UI/UX', 'Nudge Design', 'Discovery', 'A/B тесты'],
+            sections: [
+              { type: 'cards', items: [
+                { title: 'Нейродизайн интерфейса', color: 'kahneman', items: [
+                  'Краткие кейсы и примеры > длинные описания (эвристика доступности)',
+                  'Первый ценник/лимит задаёт диапазон — думай стратегически',
+                  'Частые действия — всегда на виду, минимум трений',
+                  'Предупреждения «потеряешь» работают сильнее, чем «получишь»'
+                ]},
+                { title: 'В стратегических решениях', color: 'kahneman', items: [
+                  'Важные решения: всегда собирай внешнюю точку зрения',
+                  'Roadmapping: оцениваем распределение рисков, не «ощущение»',
+                  'В A/B: изменяй не только кнопку, но и контекст вокруг',
+                  'Минимум 2 альтернативных решения при прототипировании'
+                ]},
+                { title: 'В discovery с агентами (travel)', color: 'kahneman', items: [
+                  'Агенты работают в режиме Системы 1 — интерфейс должен быть мгновенным',
+                  'Сложные OP-правила — обязательно с примерами и подсказками',
+                  'Не перегружать выбором: предлагай умолчания на основе истории',
+                  'Feedback должен быть немедленным и понятным'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'kahneman-world',
+          author: 'kahneman',
+          label: 'Канеман → Мир и Россия 2026',
+          icon: '🌍',
+          detail: {
+            title: 'Канеман → Мир и Россия (2026)',
+            icon: '🌍',
+            author: 'kahneman',
+            subtitle: 'Поведенческие искажения в турбулентной среде',
+            tags: ['Когнитивные искажения', 'Паника', 'Бизнес-решения'],
+            sections: [
+              { type: 'cards', items: [
+                { title: 'Мир: массовые искажения', color: 'kahneman', items: [
+                  'Эвристика доступности: катастрофы освещаются — кажутся частыми',
+                  'Loss aversion: люди боятся «крушения системы» сильнее, чем оценивают рост',
+                  'Массовая паника ≠ реальная статистика — разделяй их'
+                ]},
+                { title: 'Россия / IT-компании', color: 'kahneman', items: [
+                  'Реагировать на «видимое событие», а не долгосрочную картину — типичная ошибка',
+                  'Избегать риска даже в разумных инвестициях из-за страха потерь',
+                  'Культура рационального мышления и проверки гипотез — главный актив'
+                ]}
+              ]}
+            ]
+          }
+        }
+      ]
+    },
+
+    // ── АДЖЕМОГЛУ ────────────────────────────
+    {
+      id: 'acemoglu',
+      author: 'acemoglu',
+      label: 'Дарон Аджемоглу',
+      icon: '🏛️',
+      bold: true,
+      detail: {
+        title: 'Дарон Аджемоглу',
+        icon: '🏛️',
+        author: 'acemoglu',
+        subtitle: '2 книги · Институты, технологии, рост и неравенство',
+        tags: ['Институты', 'Технологии', 'Неравенство', 'ИИ и труд'],
+        sections: [
+          { type: 'quote', text: 'Страны растут не из-за ресурсов, а из-за институтов. Технологии не нейтральны — решает то, как они используются.' },
+          { type: 'cards', items: [
+            { title: 'Два якоря', color: 'acemoglu', items: [
+              '🏛️ Инклюзивные vs экстрактивные институты',
+              '⚙️ Технологии для людей vs технологии для автоматизации и контроля'
+            ]}
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 'acemoglu-nations',
+          author: 'acemoglu',
+          label: 'Почему одни страны богатые',
+          icon: '🗺️',
+          detail: {
+            title: 'Почему одни страны богатые, а другие бедные',
+            icon: '🗺️',
+            author: 'acemoglu',
+            subtitle: 'Why Nations Fail — роль институтов в экономическом росте',
+            tags: ['Институты', 'Рост', 'Собственность', 'Стимулы'],
+            sections: [
+              { type: 'quote', text: 'Ключ — не география, не ресурсы, не культура. Ключ — институты.' },
+              { type: 'table', headers: ['', 'Инклюзивные', 'Экстрактивные'],
+                rows: [
+                  ['Доступ', 'Открытый для всех', 'Для узкой группы'],
+                  ['Собственность', 'Защищена законом', 'Зависит от связей'],
+                  ['Стимулы', 'Инновации выгодны', 'Рента выгоднее инноваций'],
+                  ['Рост', 'Устойчивый долгосрочный', 'Краткосрочный или нет']
+                ]},
+              { type: 'cards', items: [
+                { title: 'Применение в компании', color: 'acemoglu', items: [
+                  'Открытые правила карьеры и вознаграждения → больше мотивации и инноваций',
+                  'Доступ к данным, метрикам, roadmap — не только для избранных',
+                  'Команда участвует в обсуждении prio — не только «слушает решения»',
+                  'Рост зависит от качества работы, а не «близости к лидеру»'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'acemoglu-power',
+          author: 'acemoglu',
+          label: 'Власть и прогресс',
+          icon: '⚙️',
+          detail: {
+            title: 'Власть и прогресс',
+            icon: '⚙️',
+            author: 'acemoglu',
+            subtitle: 'Power and Progress — технологии и распределение выгод',
+            tags: ['ИИ', 'Автоматизация', 'Труд', 'Распределение'],
+            sections: [
+              { type: 'quote', text: 'Технологии всегда поддаются перенаправлению: для людей или против них. Это политический выбор, не технический.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'acemoglu', items: [
+                  'Технологии исторически часто захватывались элитами, не широкими слоями',
+                  'ИИ как автоматизация рутины → рост ВВП, но рост неравенства',
+                  'Технологии для людей: создают новые роли, а не только вытесняют',
+                  'Без компенсационных механизмов автоматизация = концентрация капитала'
+                ]},
+                { title: 'Для PM: ИИ-фичи с умом', color: 'acemoglu', items: [
+                  'Не «бот вместо агента», а: что новые задачи получит агент после автоматизации?',
+                  'Встроенный ассистент по правилам бронирования помогает агенту расти',
+                  'Автоматизировать рутину → освобождать время для сложных, осмысленных задач',
+                  'Спрашивать: «какой риск, что останутся только рутинные задачи?»'
+                ]},
+                { title: 'Дизайн инклюзивного продукта', color: 'acemoglu', items: [
+                  'Инклюзивный: доступен новичкам и продвинутым, даёт путь для роста',
+                  'Экстрактивный: выгоду получает только admin/owner, не пользователь',
+                  'Вопрос при проектировании: кому это даёт возможности, а у кого забирает контроль?',
+                  'Минимизировать «обратитесь в IT» для рутинных операций'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'acemoglu-team',
+          author: 'acemoglu',
+          label: 'Аджемоглу → Команда и PM',
+          icon: '👥',
+          detail: {
+            title: 'Аджемоглу → Команда и PM-процессы',
+            icon: '👥',
+            author: 'acemoglu',
+            subtitle: 'Инклюзивные институты внутри команды и продукта',
+            tags: ['Team Design', 'Процессы', 'KPI', 'Институты'],
+            sections: [
+              { type: 'cards', items: [
+                { title: '«Инклюзивные институты» команды', color: 'acemoglu', items: [
+                  'Прозрачность roadmap и prio-обсуждений',
+                  'Открытый доступ к данным и метрикам для всей команды',
+                  'Периодический кросс-ревью дизайна и архитектуры',
+                  'Правила выхода на релизы не зависят от одного человека',
+                  'Анонимный feedback-круг (retro, NPS команды)'
+                ]},
+                { title: 'Против «экстрактивных» паттернов', color: 'acemoglu', items: [
+                  '❌ Всё решает один product-owner без ревью',
+                  '❌ Данные и метрики только у «избранных»',
+                  '❌ Карьера зависит от близости к лидеру, а не от результатов',
+                  '❌ ИИ-инструменты превращают людей в «операторов» без роста'
+                ]},
+                { title: 'Для IT-продукта (B2B SaaS)', color: 'acemoglu', items: [
+                  'Каждая фича создаёт новые возможности для клиентов и команды',
+                  'Roadmap: не только «сокращаем ручные действия», но и «даём новые роли»',
+                  'Резервировать время команды на обучение и эксперименты',
+                  'PM развивает: глубокое понимание рынка — то, что ИИ не заменит'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'acemoglu-world',
+          author: 'acemoglu',
+          label: 'Аджемоглу → Мир и Россия 2026',
+          icon: '🌍',
+          detail: {
+            title: 'Аджемоглу → Мир и Россия (2026)',
+            icon: '🌍',
+            author: 'acemoglu',
+            subtitle: 'Институты и технологии в турбулентном мире',
+            tags: ['ИИ-неравенство', 'Россия', 'Санкции', 'Рост'],
+            sections: [
+              { type: 'cards', items: [
+                { title: 'Мир: ИИ-бум и концентрация', color: 'acemoglu', items: [
+                  'Большая часть ИИ-инвестиций → автоматизация и контроль, не «повышение квалификации»',
+                  'Корпоративная власть над работниками растёт через платформы и мониторинг',
+                  'Концентрация ИИ-разработки в нескольких компаниях = экстрактивный паттерн'
+                ]},
+                { title: 'Россия / IT-бизнес', color: 'acemoglu', items: [
+                  'Экстрактивные институты → ограниченный рост для среднего класса и предпринимателей',
+                  'ИИ может усилить неравенство без компенсационных механизмов',
+                  'Для IT-компании: инклюзивные практики внутри = конкурентное преимущество',
+                  'Устойчивый бизнес строится на инклюзивной культуре, не на «захвате ренты»'
+                ]}
+              ]}
+            ]
+          }
+        }
+      ]
+    },
+
+    // ── ДОКИНЗ ────────────────────────────────
+    {
+      id: 'dawkins',
+      author: 'dawkins',
+      label: 'Ричард Докинз',
+      icon: '🧬',
+      bold: true,
+      detail: {
+        title: 'Ричард Докинз',
+        icon: '🧬',
+        author: 'dawkins',
+        subtitle: '4 книги · Гены, мемы, эволюция, рациональность',
+        tags: ['Эволюция', 'Эгоистичный ген', 'Мемы', 'Рациональность', 'Атеизм'],
+        sections: [
+          { type: 'quote', text: 'Сложная система — включая человека и общество — может возникать без разумного замысла. Достаточно отбора и мемов.' },
+          { type: 'cards', items: [
+            { title: 'Три слоя идей Докинза', color: 'dawkins', items: [
+              '🔬 Биологический: эволюция, эгоистичный ген, естественный отбор',
+              '🧠 Культурный: мемы как вирусы идей, меметическая эволюция',
+              '💡 Философский: атеизм, рациональность, критика веры как догмы'
+            ]},
+            { title: '4 ключевые книги', color: 'dawkins', items: [
+              '📖 Эгоистичный ген',
+              '📖 Слепой часовщик',
+              '📖 Расширенный фенотип (мемы)',
+              '📖 Бог как иллюзия'
+            ]}
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 'dawkins-gene',
+          author: 'dawkins',
+          label: 'Эгоистичный ген',
+          icon: '🔬',
+          detail: {
+            title: 'Эгоистичный ген',
+            icon: '🔬',
+            author: 'dawkins',
+            subtitle: 'The Selfish Gene — ген как единица естественного отбора',
+            tags: ['Естественный отбор', 'Поведение', 'Альтруизм', 'Инстинкты'],
+            sections: [
+              { type: 'quote', text: 'Живые организмы — «машины для выживания» генов. Они программируют поведение ради передачи копий.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'dawkins', items: [
+                  'Единица естественного отбора — ген, а не организм',
+                  'Эгоизм гена механистический, не моральный — работает то, что выживает',
+                  'Поведение может быть альтруистичным к группе, если это помогает общему генному фонду',
+                  'Наши инстинкты — «наследие» эволюции, а не рациональная «истина»'
+                ]},
+                { title: 'Как использовать в жизни', color: 'dawkins', items: [
+                  'Распознавать автоматизмы и инстинкты как эволюционное наследие, а не «норму»',
+                  'Не принимать за норму поведение, вредящее современным целям (хронический стресс, избегание риска)',
+                  'Альтруизм в команде — «эволюционно выгоден»: общий успех усиливает каждого'
+                ]},
+                { title: 'Для PM в IT', color: 'dawkins', items: [
+                  'Поведение пользователей — механистический процесс, а не только рациональный выбор',
+                  'Понимать биологические триггеры: страх потери, вознаграждение, рутинность',
+                  'A/B-тесты: какие инстинктивные триггеры (цвет, место кнопки, сообщение) эффективны?',
+                  'Командные/социальные элементы (групповые отчёты) стимулируют сотрудничество'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'dawkins-watchmaker',
+          author: 'dawkins',
+          label: 'Слепой часовщик',
+          icon: '⚙️',
+          detail: {
+            title: 'Слепой часовщик',
+            icon: '⚙️',
+            author: 'dawkins',
+            subtitle: 'The Blind Watchmaker — сложность без разумного замысла',
+            tags: ['Эволюция', 'Итерации', 'Постепенный рост', 'Дизайн'],
+            sections: [
+              { type: 'quote', text: 'Слепой безцелевой естественный отбор может создавать невероятно сложные системы — глаз, крыло, эхолокацию.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'dawkins', items: [
+                  'Сложность не требует разумного конструктора — достаточно постепенных изменений',
+                  'Мир = результат медленных пошаговых изменений, а не «дизайна» сверху',
+                  'Идея сложного Создателя вызывает ещё больше вопросов, чем решает'
+                ]},
+                { title: 'Для стратегии и инноваций', color: 'dawkins', items: [
+                  'Не жди «идеального решения» — постепенно эволюционируй продукт',
+                  'Маленькие итерации + отбор лучших = сложность без big bang',
+                  'Эксперименты и хаос — двигатель роста, а не угроза'
+                ]},
+                { title: 'Для PM: эволюционный дизайн', color: 'dawkins', items: [
+                  'Sprint → релиз → обратная связь → улучшение = «эволюция продукта» через мутации',
+                  'Не переписывать систему с нуля — эволюционировать существующую',
+                  'Множество маленьких изменений → система адаптируется к реальным потребностям',
+                  'Позволять A/B-тестам «выживать» — отбор лучших вариантов автоматически'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'dawkins-memes',
+          author: 'dawkins',
+          label: 'Мемы и культурная эволюция',
+          icon: '💡',
+          detail: {
+            title: 'Мемы и культурная эволюция',
+            icon: '💡',
+            author: 'dawkins',
+            subtitle: 'Мемы как единицы культурной информации — аналог генов',
+            tags: ['Мемы', 'Вирусные идеи', 'Маркетинг', 'Коммуникация'],
+            sections: [
+              { type: 'quote', text: 'Сильные мемы — простые, реплицируемые, эмоционально заряженные. Культура развивается по законам, похожим на эволюционные.' },
+              { type: 'table', headers: ['Ген', 'Мем', 'В продукте'],
+                rows: [
+                  ['Единица биологической передачи', 'Единица культурной передачи', 'Ключевая идея о продукте'],
+                  ['Передаётся через размножение', 'Передаётся через коммуникацию', 'Сарафан, pitch, onboarding'],
+                  ['Выживают самые приспособленные', 'Выживают самые «заразные»', 'Простые, эмоциональные сообщения'],
+                  ['Мутирует случайно', 'Изменяется при передаче', 'Ценностное предложение «мутирует» в разговорах']
+                ]},
+              { type: 'cards', items: [
+                { title: 'Для маркетинга и вовлечения', color: 'dawkins', items: [
+                  'Делать идеи проще, повторяемыми, с сильной эмоциональной подачей',
+                  'Создавать «мем-ядро» продукта — одна фраза, которая легко передаётся',
+                  'Короткие кейсы и примеры реплицируются лучше длинных описаний',
+                  'Контролировать «вредные мемы» о продукте: мифы и дезинформация'
+                ]},
+                { title: 'В команде и культуре', color: 'dawkins', items: [
+                  'Сознательно отбирать и «чистить» мемы и рамки мышления команды',
+                  'Не застревать в «идеологических наркотиках» — ретро и рефлексия',
+                  'Распространять правильные мемы внутри: «мы экспериментируем», «данные важнее мнений»'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'dawkins-god',
+          author: 'dawkins',
+          label: 'Бог как иллюзия',
+          icon: '🔍',
+          detail: {
+            title: 'Бог как иллюзия',
+            icon: '🔍',
+            author: 'dawkins',
+            subtitle: 'The God Delusion — критика догмы, защита рациональности',
+            tags: ['Рациональность', 'Критическое мышление', 'Догмы', 'Наука'],
+            sections: [
+              { type: 'quote', text: 'Мораль возможна и без религии. Наука и рациональность — лучшие источники нравственности, чем догмы.' },
+              { type: 'cards', items: [
+                { title: 'Ключевые идеи', color: 'dawkins', items: [
+                  'Вера как догма — ответ без вопроса; наука — вопрос без закрытого ответа',
+                  'Религия часто использует страх и мораль для контроля, а не для развития',
+                  'Мораль возможна без религии — эволюция и рациональность объясняют этику',
+                  'Табу и «запрещённые идеи» — враги прогресса (перекликается с Дойчем)'
+                ]},
+                { title: 'Для бизнеса и IT', color: 'dawkins', items: [
+                  'Разделять мораль и догмы: не принимать «так принято» за истину',
+                  'Не бояться декларировать рациональность и критику в культуре команды',
+                  'В roadmap: опираться на данные, а не на «мифы» о рынке или технологиях',
+                  'Создавать культуру, где ошибки — предмет изучения, а не табу'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'dawkins-world',
+          author: 'dawkins',
+          label: 'Докинз → Мир и Россия 2026',
+          icon: '🌍',
+          detail: {
+            title: 'Докинз → Мир и Россия (2026)',
+            icon: '🌍',
+            author: 'dawkins',
+            subtitle: 'Мемы, догмы и рациональность в турбулентном мире',
+            tags: ['Меметика', 'Пропаганда', 'Fake news', 'IT-культура'],
+            sections: [
+              { type: 'cards', items: [
+                { title: 'Мир: глобальная меметическая эпидемия', color: 'dawkins', items: [
+                  'Fake news, дезинформация, манипуляция — сильные мемы побеждают истину',
+                  'Идеологические dogмы в политике = торможение рационального прогресса',
+                  'ИИ как усилитель мемов: алгоритмы продвигают «заразные» идеи, а не точные'
+                ]},
+                { title: 'Россия / IT-компании', color: 'dawkins', items: [
+                  'Меметический захват через СМИ и пропаганду = замедление рациональности',
+                  'Для IT-команды: игнорировать пафос, фокусироваться на данных и критике',
+                  'Развивать культуру интеллектуальной честности под давлением извне',
+                  'Рациональное мышление + эволюционный подход = главный актив IT-компании'
+                ]}
+              ]}
+            ]
+          }
+        }
+      ]
+    },
+
+    // ── PM СИНТЕЗ ────────────────────────────
+    {
+      id: 'synthesis',
+      author: null,
+      label: 'Синтез для PM в IT',
+      icon: '🎯',
+      bold: true,
+      detail: {
+        title: 'Синтез для PM в IT (B2B SaaS + Travel)',
+        icon: '🎯',
+        author: null,
+        subtitle: 'Ключевые принципы из 5 авторов — применение в продукте',
+        tags: ['B2B SaaS', 'Travel-агенты', 'Антихрупкость', 'Рационализм', 'Институты', 'Мемы'],
+        sections: [
+          { type: 'cards', items: [
+            { title: '🎲 Талеб: портфельный PM', color: null, dotColor: '#e05252', items: [
+              '70-80% — стабильное ядро (core booking, агентский бэкенд)',
+              '20-30% — экспериментальные ставки (новые рынки, каналы, AI-фичи)',
+              'Защита от edge-катастроф > максимизация ARPU',
+              'A/B + feature toggles = стресс-тест без коллапса системы'
+            ]},
+            { title: '🔭 Дойч: гипотезный PM', color: null, dotColor: '#4a90d9', items: [
+              'Каждая фича = гипотеза с объяснением и проверяемым эффектом',
+              '«Анти-PM-сессия» перед релизом: как разрушить это как конкурент?',
+              'Сессии «почему это проблема?» перед написанием roadmap',
+              '20-25% ресурсов — на истинно рискованные, обучающие проекты'
+            ]},
+            { title: '🧠 Канеман: поведенческий PM', color: null, dotColor: '#48b06a', items: [
+              'Дизайн для Системы 1: интуитивно + быстро + без трений',
+              'Чек-лист перед релизом: loss aversion, anchoring, confirmation bias',
+              'В A/B: фиксировать критерии фейла ДО запуска',
+              'Агентам travel: умолчания на основе истории, минимум выбора'
+            ]},
+            { title: '🏛️ Аджемоглу: институциональный PM', color: null, dotColor: '#9b59b6', items: [
+              'ИИ-фичи: что новых задач и ролей получат пользователи после внедрения?',
+              'Инклюзивный продукт: даёт возможности, не только отнимает контроль',
+              'Команда: прозрачность данных, открытые prio, рост ≠ близость к лидеру',
+              'Каждая фича создаёт возможности, а не только сокращает ручной труд'
+            ]},
+            { title: '🧬 Докинз: эволюционный PM', color: null, dotColor: '#e67e22', items: [
+              'Продукт эволюционирует итерациями — Sprint → релиз → отбор лучшего',
+              'Создай «мем-ядро» продукта: одна простая идея, которая легко передаётся',
+              'Поведение пользователей = механистический процесс: ищи инстинктивные триггеры',
+              'Очищай команду от вредных мемов-догм: «мы всегда так делали»'
+            ]}
+          ]}
+        ]
+      },
+      children: [
+        {
+          id: 'synthesis-checklist',
+          author: null,
+          label: 'Чек-лист перед релизом',
+          icon: '✅',
+          detail: {
+            title: 'Чек-лист PM перед релизом',
+            icon: '✅',
+            author: null,
+            subtitle: 'Синтез Талеб + Дойч + Канеман + Аджемоглу + Докинз',
+            tags: ['Чек-лист', 'Pre-release', 'Risk', 'Hypothesis'],
+            sections: [
+              { type: 'cards', items: [
+                { title: '🎲 Талеб: риск и хрупкость', color: null, dotColor: '#e05252', items: [
+                  '☐ Что если 20-30% клиентов перестанут использовать эту фичу?',
+                  '☐ Есть ли зависимость от одного клиента/канала/рынка?',
+                  '☐ Можно ли откатить релиз без системного коллапса?',
+                  '☐ Что PM несёт личной ответственности за это решение?'
+                ]},
+                { title: '🔭 Дойч: объяснение и гипотеза', color: null, dotColor: '#4a90d9', items: [
+                  '☐ Сформулировано объяснение (не только «что», но и «почему»)?',
+                  '☐ Проверяемый эффект зафиксирован заранее?',
+                  '☐ Выдвинуто 3-5 аргументированных возражений?',
+                  '☐ Проведена «анти-PM-сессия»: как конкурент разрушил бы это?'
+                ]},
+                { title: '🧠 Канеман: когнитивные искажения', color: null, dotColor: '#48b06a', items: [
+                  '☐ Где сработает loss aversion у клиента?',
+                  '☐ Какое первое число/ограничение видит пользователь?',
+                  '☐ Критерии фейла зафиксированы ДО запуска A/B?',
+                  '☐ Есть ли данные против моей гипотезы? Я их рассмотрел?'
+                ]},
+                { title: '🏛️ Аджемоглу: институты и роли', color: null, dotColor: '#9b59b6', items: [
+                  '☐ Кому фича даёт новые возможности, а у кого отнимает контроль?',
+                  '☐ Если ИИ-фича: какие новые задачи получат пользователи?',
+                  '☐ Вся команда понимает prio и может влиять на решение?',
+                  '☐ PM сопроводит продукт после релиза и увидит реальный эффект?'
+                ]},
+                { title: '🧬 Докинз: эволюция и мемы', color: null, dotColor: '#e67e22', items: [
+                  '☐ Это итерация-мутация или big bang? Можно ли сделать меньше и быстрее?',
+                  '☐ Как клиент передаст ценность продукта коллеге — в одной фразе?',
+                  '☐ Какие инстинктивные триггеры (страх, вознаграждение, рутина) задействует фича?',
+                  '☐ Нет ли в команде «вредного мема»: догмы, которая блокирует лучшее решение?'
+                ]}
+              ]}
+            ]
+          }
+        },
+        {
+          id: 'synthesis-portfolio',
+          author: null,
+          label: 'Портфельный подход к roadmap',
+          icon: '📊',
+          detail: {
+            title: 'Портфельный подход к продуктовому roadmap',
+            icon: '📊',
+            author: null,
+            subtitle: 'По Талебу: стабильное ядро + экспериментальные опционы',
+            tags: ['Roadmap', 'Портфель', 'Эксперименты', 'Риск'],
+            sections: [
+              { type: 'table', headers: ['Слой', 'Доля', 'Тип задач', 'Пример'],
+                rows: [
+                  ['🟢 Ядро (core)', '60–70%', 'Проверенный флоу, стабильность, retention', 'Агентский бэкенд, booking-флоу, интеграции GDS'],
+                  ['🟡 Рост (growth)', '15–20%', 'Расширение на основе данных', 'Новые каналы OTA, расширение на сегмент корпоратов'],
+                  ['🔴 Эксперименты', '10–15%', 'Ставки на редкие сильные события', 'ИИ-ассистент, новый рынок, архитектурный эксперимент'],
+                  ['⚫ Защита', '5–10%', 'Снижение хрупкости и зависимостей', 'Модульность, резервирование, диверсификация клиентов']
+                ]},
+              { type: 'cards', items: [
+                { title: 'Принципы портфельного roadmap', color: null, dotColor: '#5c6bc0', items: [
+                  'Не «всё на одну ставку» — даже если она кажется идеальной',
+                  'Экспериментальные ставки: малые затраты + большой потенциал',
+                  'Каждый слой должен быть виден команде и стейкхолдерам',
+                  'Пересматривать портфель каждый квартал — не реже'
+                ]}
+              ]}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+};
+
+// ─────────────────────────────────────────────
+// RENDER TREE
+// ─────────────────────────────────────────────
+const authorColors = {
+  taleb: 'var(--taleb)',
+  dawkins: 'var(--dawkins)',
+  deutsch: 'var(--deutsch)',
+  kahneman: 'var(--kahneman)',
+  acemoglu: 'var(--acemoglu)'
+};
+
+let activeNodeId = null;
+
+function renderTree(node, depth = 0) {
+  const hasChildren = node.children && node.children.length > 0;
+  const color = node.author ? authorColors[node.author] : 'var(--muted)';
+
+  const el = document.createElement('div');
+  el.className = 'tree-node';
+  el.dataset.nodeId = node.id;
+  el.dataset.author = node.author || '';
+
+  const labelEl = document.createElement('div');
+  labelEl.className = 'tree-label';
+  labelEl.style.paddingLeft = `${12 + depth * 14}px`;
+  labelEl.onclick = () => handleNodeClick(node, el, labelEl);
+
+  // Toggle icon
+  const toggleEl = document.createElement('span');
+  toggleEl.className = 'toggle-icon';
+  if (hasChildren) toggleEl.textContent = '▶';
+  else toggleEl.innerHTML = '&nbsp;&nbsp;';
+  labelEl.appendChild(toggleEl);
+
+  // Node icon
+  const iconEl = document.createElement('span');
+  iconEl.className = 'node-icon';
+  iconEl.style.background = node.author ? color.replace(')', ',.15)').replace('var(', 'rgba(').replace('--taleb', '224,82,82').replace('--deutsch', '74,144,217').replace('--kahneman', '72,176,106').replace('--acemoglu', '155,89,182').replace('--dawkins', '230,126,34') : 'var(--bg3)';
+  iconEl.textContent = node.icon || '•';
+  labelEl.appendChild(iconEl);
+
+  // Label text
+  const textEl = document.createElement('span');
+  textEl.className = 'label-text' + (node.bold ? ' bold' : '');
+  if (node.author) textEl.style.color = depth <= 1 ? color : '';
+  textEl.textContent = node.label;
+  labelEl.appendChild(textEl);
+
+  el.appendChild(labelEl);
+
+  if (hasChildren) {
+    const childrenEl = document.createElement('div');
+    childrenEl.className = 'tree-children';
+    node.children.forEach(child => {
+      childrenEl.appendChild(renderTree(child, depth + 1));
+    });
+    el.appendChild(childrenEl);
+  }
+
+  return el;
+}
+
+function handleNodeClick(node, el, labelEl) {
+  const hasChildren = node.children && node.children.length > 0;
+
+  // Toggle open/close
+  if (hasChildren) {
+    el.classList.toggle('open');
+  }
+
+  // Show detail if exists
+  if (node.detail) {
+    // Remove active from previous
+    document.querySelectorAll('.tree-label.active').forEach(l => l.classList.remove('active'));
+    labelEl.classList.add('active');
+    activeNodeId = node.id;
+    renderDetail(node.detail, node);
+  }
+}
+
+// ─────────────────────────────────────────────
+// RENDER DETAIL
+// ─────────────────────────────────────────────
+function renderDetail(detail, node) {
+  const panel = document.getElementById('detail-panel');
+  const color = detail.author ? authorColors[detail.author] : 'var(--accent)';
+  const tintClass = detail.author ? `bg-${detail.author}` : '';
+
+  // Breadcrumb
+  const crumbs = buildBreadcrumb(node.id);
+
+  let html = `<div class="breadcrumb">`;
+  crumbs.forEach((c, i) => {
+    if (i > 0) html += `<span class="sep">›</span>`;
+    html += `<span>${c}</span>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="detail-header">
+    <div class="detail-icon ${tintClass}" style="font-size:24px">${detail.icon}</div>
+    <div>
+      <div class="detail-title">${detail.title}</div>
+      <div class="detail-subtitle">${detail.subtitle}</div>
+      <div class="tags">`;
+  (detail.tags || []).forEach(t => {
+    html += `<span class="tag" style="color:${color};border:1px solid ${color}33">${t}</span>`;
+  });
+  html += `</div></div></div>`;
+
+  html += `<div class="cards">`;
+  (detail.sections || []).forEach(section => {
+    if (section.type === 'quote') {
+      html += `<div class="quote">"${section.text}"</div>`;
+    } else if (section.type === 'cards') {
+      section.items.forEach(card => {
+        const cardColor = card.color ? authorColors[card.color] : (card.dotColor || 'var(--accent)');
+        html += `<div class="card">
+          <div class="card-title">
+            <div class="dot" style="background:${cardColor}"></div>
+            ${card.title}
+          </div>
+          <div class="card-body"><ul>`;
+        card.items.forEach(item => {
+          html += `<li>${item}</li>`;
+        });
+        html += `</ul></div></div>`;
+      });
+    } else if (section.type === 'table') {
+      html += `<div class="card"><table class="pm-table"><thead><tr>`;
+      section.headers.forEach(h => html += `<th>${h}</th>`);
+      html += `</tr></thead><tbody>`;
+      section.rows.forEach(row => {
+        html += `<tr>`;
+        row.forEach(cell => html += `<td>${cell}</td>`);
+        html += `</tr>`;
+      });
+      html += `</tbody></table></div>`;
+    } else if (section.type === 'chips') {
+      html += `<div class="card"><div class="chips">`;
+      section.items.forEach(chip => html += `<div class="chip">${chip}</div>`);
+      html += `</div></div>`;
+    }
+  });
+  html += `</div>`;
+
+  panel.innerHTML = html;
+  panel.scrollTop = 0;
+}
+
+// ─────────────────────────────────────────────
+// BREADCRUMB HELPER
+// ─────────────────────────────────────────────
+function buildBreadcrumb(targetId) {
+  const path = [];
+  function search(node, trail) {
+    const current = [...trail, node.label];
+    if (node.id === targetId) { path.push(...current); return true; }
+    if (node.children) {
+      for (const child of node.children) {
+        if (search(child, current)) return true;
+      }
+    }
+    return false;
+  }
+  search(tree, []);
+  return path;
+}
+
+// ─────────────────────────────────────────────
+// FILTER BY AUTHOR
+// ─────────────────────────────────────────────
+function filterAuthor(author) {
+  document.querySelectorAll('.tree-node[data-author]').forEach(el => {
+    if (!author || el.dataset.author === author || el.dataset.author === '') {
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+function filterTree(query) {
+  const q = query.toLowerCase().trim();
+  document.querySelectorAll('.tree-node').forEach(el => {
+    if (!q) { el.style.display = ''; return; }
+    const label = el.querySelector('.label-text');
+    if (label && label.textContent.toLowerCase().includes(q)) {
+      el.style.display = '';
+      // Expand ancestors
+      let parent = el.parentElement;
+      while (parent) {
+        if (parent.classList.contains('tree-children')) {
+          parent.parentElement.classList.add('open');
+        }
+        parent = parent.parentElement;
+      }
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const root = document.getElementById('tree-root');
+  tree.children.forEach(child => {
+    root.appendChild(renderTree(child, 0));
+  });
+
+  // Open top-level nodes by default
+  document.querySelectorAll('#tree-root > .tree-node').forEach(el => {
+    el.classList.add('open');
+  });
+});
+</script>
+</body>
+</html>
